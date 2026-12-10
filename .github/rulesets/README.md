@@ -10,4 +10,6 @@ The GitHub settings this project runs with, kept here so they're reviewed like c
 
 **Release tags** (`release-tags.json`): only repository admins can create `firmware-v*` and `app-v*` tags, which start release builds, and nobody can move or delete one once pushed, because the app checks downloaded firmware against the release published from its tag.
 
-**Repository settings** (in `apply.sh`): squash merges only, branches deleted after merging, Discussions on, the website on GitHub Pages (deployed by `.github/workflows/pages.yml`), private vulnerability reporting, Dependabot alerts and security fixes.
+**Repository settings** (in `apply.sh`): squash merges only, auto-merge allowed, branches deleted after merging, Discussions on, the website on GitHub Pages (deployed by `.github/workflows/pages.yml`), private vulnerability reporting, Dependabot alerts and security fixes.
+
+**Dependabot** (`.github/workflows/dependabot-auto-merge.yml`): each Dependabot pull request has auto-merge turned on when it opens, so it squash-merges by itself once CI passes and the code owner approves. Because `main` must be up to date before merging, a Dependabot pull request that falls behind waits until Dependabot rebases it (comment `@dependabot rebase` to hurry it).
