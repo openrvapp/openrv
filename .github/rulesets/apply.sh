@@ -20,11 +20,15 @@ gh api -X PATCH "repos/$repo" \
   -F has_issues=true -F has_discussions=true -F has_wiki=true -F has_projects=false \
   -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
   -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY \
-  -F delete_branch_on_merge=true -F allow_update_branch=true \
+  -F delete_branch_on_merge=true -F allow_update_branch=true -F allow_auto_merge=true \
   -F web_commit_signoff_required=false >/dev/null
 gh api -X PUT "repos/$repo/topics" -f "names[]=rv" -f "names[]=bluetooth-low-energy" -f "names[]=esp32" \
   -f "names[]=esp-idf" -f "names[]=react-native" -f "names[]=expo" -f "names[]=iot" -f "names[]=camper" \
   -f "names[]=mopeka" -f "names[]=home-automation" >/dev/null
+
+echo "GitHub Actions may approve pull requests (Dependabot patch/minor updates)"
+gh api -X PUT "repos/$repo/actions/permissions/workflow" \
+  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true >/dev/null
 
 echo "GitHub Pages, deployed by .github/workflows/pages.yml"
 gh api -X POST "repos/$repo/pages" -f build_type=workflow >/dev/null 2>&1 || true

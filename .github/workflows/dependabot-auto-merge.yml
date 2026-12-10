@@ -1,0 +1,33 @@
+# Dependabot pull requests merge by themselves once CI passes (.github/rulesets/main.json):
+# - patch and minor updates are approved here, so they need no review from a person;
+# - major updates (and any whose version change can't be read) still wait for a maintainer's approval.
+# Needs "Allow auto-merge" and "Allow GitHub Actions to create and approve pull requests" in the
+# repository settings, both set by .github/rulesets/apply.sh.
+name: Dependabot auto-merge
+
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge
+    runs-on: ubuntu-latest
+    # Only Dependabot's own pull requests, opened from this repository.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.actor == 'dependabot[bot]'
+    env:
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - name: Read the update's details
+        id: metadata
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Approve patch and minor updates
+        if: steps.metadata.outputs.update-type == 'version-update:semver-patch' || steps.metadata.outputs.update-type == 'version-update:semver-minor'
+        run: gh pr review --approve --body "Patch or minor Dependabot update, approved automatically. It merges once CI passes." "$PR_URL"
+      - name: Enable auto-merge (squash)
+        run: gh pr merge --auto --squash "$PR_URL"
