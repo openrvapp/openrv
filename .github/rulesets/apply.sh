@@ -26,6 +26,10 @@ gh api -X PUT "repos/$repo/topics" -f "names[]=rv" -f "names[]=bluetooth-low-ene
   -f "names[]=esp-idf" -f "names[]=react-native" -f "names[]=expo" -f "names[]=iot" -f "names[]=camper" \
   -f "names[]=mopeka" -f "names[]=home-automation" >/dev/null
 
+echo "GitHub Actions may approve pull requests (Dependabot patch/minor updates)"
+gh api -X PUT "repos/$repo/actions/permissions/workflow" \
+  -f default_workflow_permissions=read -F can_approve_pull_request_reviews=true >/dev/null
+
 echo "GitHub Pages, deployed by .github/workflows/pages.yml"
 gh api -X POST "repos/$repo/pages" -f build_type=workflow >/dev/null 2>&1 || true
 gh api -X PUT "repos/$repo/pages" -f build_type=workflow -f cname="$domain" >/dev/null
